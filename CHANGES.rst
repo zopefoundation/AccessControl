@@ -7,7 +7,20 @@ For changes before version 3.0, see ``HISTORY.rst``.
 7.9 (unreleased)
 ----------------
 
-- Nothing changed yet.
+- Fix ``requestmethod`` and ``postonly`` making methods publishable.
+  The ZPublisher only publishes methods that have a docstring, or that are
+  marked with ``ZPublisher.zpublish``.  When the decorated method had no
+  docstring, the decorators gave it the docstring ``"None"``, so it could be
+  called through the web anyway.  Now such a method stays unpublishable.
+
+  If you relied on calling such a method through the web, it now gives a
+  404 Not Found.  Give it a docstring or mark it with ``@zpublish`` to make
+  it publishable again.
+
+- Keep the attributes of the method decorated by ``requestmethod`` or
+  ``postonly``, like ``functools.wraps`` does.  The ``ZPublisher.zpublish``
+  decorator now works in any order with these decorators.  Before, its mark
+  was lost when ``@zpublish`` was applied before them.
 
 
 7.8 (2026-11-10)

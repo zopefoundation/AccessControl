@@ -27,6 +27,9 @@ def buildfacade(name, method, docstring):
     Note that defaults are replaced by _default, and _curried will reconstruct
     these to preserve mutable defaults.
 
+    When *docstring* is None, the facade gets no docstring either: the
+    ZPublisher only publishes methods with a docstring, so a docstring
+    "None" would make a method publishable that was not meant to be.
     """
     sig = signature(method)
     args = []
@@ -37,8 +40,9 @@ def buildfacade(name, method, docstring):
             parts[0] if len(parts) == 1 else
             f'{parts[0]}=_default')  # NOQA: 43
         callargs.append(parts[0])
-    return 'def {}({}):\n    """{}"""\n    return _curried({})'.format(
-        name, ', '.join(args), docstring, ', '.join(callargs))
+    doc = '' if docstring is None else f'    """{docstring}"""\n'
+    return 'def {}({}):\n{}    return _curried({})'.format(
+        name, ', '.join(args), doc, ', '.join(callargs))
 
 
 def requestmethod(*methods):
@@ -85,7 +89,12 @@ def requestmethod(*methods):
         name = callable.__name__
         facade_globs = dict(_curried=_curried, _default=_default)
         exec(buildfacade(name, callable, callable.__doc__), facade_globs)
-        return facade_globs[name]
+        facade = facade_globs[name]
+        # Keep the attributes of the callable, like functools.wraps does.
+        # For example the mark of ``ZPublisher.zpublish`` that says whether
+        # the callable may be published.
+        facade.__dict__.update(getattr(callable, '__dict__', {}))
+        return facade
 
     return _methodtest
 

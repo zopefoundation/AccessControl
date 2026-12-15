@@ -136,3 +136,36 @@ class RequestMethodDecoratorsTests(unittest.TestCase):
             '    """foo doc"""',
             '    return _curried(bar, baz, *args, **kwargs)'])
         self.assertEqual(expected, got)
+
+    def test_facade_without_docstring(self):
+        # The ZPublisher only publishes methods with a docstring.
+        # A method without a docstring must not get one from the decorator,
+        # otherwise it would become publishable.
+        def foo(bar, REQUEST=None):
+            return bar
+        got = buildfacade('foo', foo, foo.__doc__)
+        expected = '\n'.join([
+            'def foo(bar, REQUEST=_default):',
+            '    return _curried(bar, REQUEST)'])
+        self.assertEqual(expected, got)
+        self.assertIsNone(requestmethod('POST')(foo).__doc__)
+
+    def test_keeps_docstring(self):
+        @requestmethod('POST')
+        def foo(bar, REQUEST=None):
+            """foo doc"""
+            return bar
+        self.assertEqual('foo doc', foo.__doc__)
+
+    def test_keeps_attributes(self):
+        # Attributes of the decorated callable are kept on the facade.
+        # An example is the ``__zpublishable__`` mark that is set by the
+        # ``ZPublisher.zpublish`` decorator: ``@zpublish(False)`` must keep
+        # working when it is applied before ``requestmethod``.
+        def foo(bar, REQUEST=None):
+            """foo doc"""
+            return bar
+        foo.__zpublishable__ = False
+        decorated = requestmethod('POST')(foo)
+        self.assertFalse(decorated.__zpublishable__)
+        self.assertEqual('spam', decorated('spam', POST))
