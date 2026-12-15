@@ -4,7 +4,7 @@ Change log
 For changes before version 3.0, see ``HISTORY.rst``.
 
 
-7.9 (unreleased)
+7.9 (2026-12-15)
 ----------------
 
 - Fix ``requestmethod`` and ``postonly`` making methods publishable.
