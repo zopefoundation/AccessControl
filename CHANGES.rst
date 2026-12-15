@@ -4,6 +4,10 @@ Change log
 For changes before version 3.0, see ``HISTORY.rst``.
 
 
+7.10 (unreleased)
+-----------------
+
+
 7.9 (2026-12-15)
 ----------------
 
